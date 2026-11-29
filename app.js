@@ -328,20 +328,40 @@
       bar.className = 'slot-bar' + (done ? ' done' : '') + (isOpen ? ' expanded' : '');
       bar.dataset.slotId = slot.slotId;
 
-      var changeHtml = '';
-      if (active.cleanStreak >= 2) {
-        changeHtml = '<span class="slot-sub-change ready-bump">&uarr; +5 lb</span>';
-      } else if (active.startWeight > 0 && active.lastWeight > active.startWeight) {
-        changeHtml = '<span class="slot-sub-change">+' + esc(active.lastWeight - active.startWeight) + ' lb</span>';
+      var isTrx = /\btrx\b/i.test(active.exercise);
+      var lifeVal = '&mdash;';
+      if (!isTrx && active.lastDate && active.startWeight > 0) {
+        var wtDiff = active.lastWeight - active.startWeight;
+        if (wtDiff > 0) lifeVal = '+' + esc(wtDiff) + 'lb';
+        else if (wtDiff < 0) lifeVal = esc(wtDiff) + 'lb';
       }
 
+      var lastVal = active.lastDate
+        ? (esc(active.lastSets) + '&times;' + esc(active.lastReps))
+        : '&mdash;';
+
+      var canBump = !isTrx && active.lastWeight > 0 && active.cleanStreak >= 2;
+      var nextValHtml = canBump
+        ? '<strong class="stat-bump">&uarr;5lb</strong>'
+        : '&mdash;';
+
+      var statsSubHtml =
+        '<span class="slot-stats-row">' +
+          '<span><span class="stat-k">Life:</span> ' + lifeVal + '</span>' +
+          '<span class="stat-dot" aria-hidden="true">&middot;</span>' +
+          '<span><span class="stat-k">Last:</span> ' + lastVal + '</span>' +
+          '<span class="stat-dot" aria-hidden="true">&middot;</span>' +
+          '<span><span class="stat-k">Next:</span> ' + nextValHtml + '</span>' +
+        '</span>';
+
       var doneHtml = done ? '<span class="done-check" title="Logged today">&#10003;</span>' : '';
-      var wtText = active.lastWeight > 0 ? (active.lastWeight + ' lb') : 'BW';
+      var wtText = (!isTrx && active.lastWeight > 0) ? (active.lastWeight + ' lb') : 'BW';
       var hasNote = Boolean(active.stickyNote && active.stickyNote.trim());
 
       var variantOptsHtml = slot.variants.map(function(v) {
         var sel = v.exercise === active.exercise ? ' selected' : '';
-        var wHint = v.lastWeight > 0 ? ' (' + v.lastWeight + ' lb)' : '';
+        var vTrx = /\btrx\b/i.test(v.exercise);
+        var wHint = (!vTrx && v.lastWeight > 0) ? ' (' + v.lastWeight + ' lb)' : (vTrx ? ' (BW)' : '');
         return '<option value="' + esc(v.exercise) + '"' + sel + '>' + esc(v.exercise + wHint) + '</option>';
       }).join('') + '<option value="__add_variant__">+ Add new variant&hellip;</option>';
 
@@ -355,10 +375,8 @@
           '<button type="button" class="slot-summary-btn" aria-expanded="' + (isOpen ? 'true' : 'false') + '">' +
             '<span class="slot-left-stack">' +
               '<span class="muscle-tag">' + esc(slot.muscle) + '</span>' +
-              '<span class="slot-ex-line">' +
-                '<span class="slot-ex-name">' + esc(active.exercise) + '</span>' +
-                changeHtml +
-              '</span>' +
+              '<span class="slot-ex-name">' + esc(active.exercise) + '</span>' +
+              statsSubHtml +
             '</span>' +
           '</button>' +
           '<div class="slot-right">' +
