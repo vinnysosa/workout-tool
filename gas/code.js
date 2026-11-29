@@ -63,6 +63,9 @@ function doPost(e) {
       case 'v2_logWorkout':
         return jsonResponse_(v2LogWorkout_(ss, payload.data));
 
+      case 'v2_deleteTodayWorkout':
+        return jsonResponse_(v2DeleteTodayWorkout_(ss, payload.data));
+
       case 'v2_selectVariant':
         return jsonResponse_(v2SelectVariant_(ss, payload));
 
@@ -74,6 +77,9 @@ function doPost(e) {
 
       case 'v2_logCardio':
         return jsonResponse_(v2LogCardio_(ss, payload.data));
+
+      case 'v2_deleteTodayCardio':
+        return jsonResponse_(v2DeleteTodayCardio_(ss, payload.data));
 
       case 'v2_history':
         return jsonResponse_(v2GetHistory_(ss, Number(payload.days) || 365));
@@ -558,6 +564,91 @@ function v2LogWorkout_(ss, data) {
   };
 }
 
+function v2DeleteTodayWorkout_(ss, data) {
+  if (!data || !data.slotId || !data.exercise) {
+    return { ok: false, code: 'BAD_REQUEST', error: 'Missing slotId or exercise.' };
+  }
+
+  var exSheet = ss.getSheetByName('Exercises_v2');
+  var logSheet = ss.getSheetByName('Log_v2');
+  if (!exSheet || !logSheet) throw new Error('Missing v2 sheets.');
+
+  var tz = Session.getScriptTimeZone();
+  var todayStr = Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd');
+
+  // Remove matching same-day row(s) from bottom up
+  if (logSheet.getLastRow() > 1) {
+    var logValues = logSheet.getDataRange().getValues();
+    for (var i = logValues.length - 1; i >= 1; i--) {
+      var lr = logValues[i];
+      if (String(lr[2]) === String(data.slotId) && String(lr[4]) === String(data.exercise)) {
+        if (fmtDate_(lr[0], tz, 'yyyy-MM-dd') === todayStr) {
+          logSheet.deleteRow(i + 1);
+        }
+      }
+    }
+  }
+
+  // Recompute previous latest stats & clean streak from remaining Log_v2 rows
+  var remaining = logSheet.getLastRow() > 1 ? logSheet.getDataRange().getValues() : [];
+  var exHist = [];
+  for (var j = 1; j < remaining.length; j++) {
+    var rr = remaining[j];
+    if (String(rr[2]) === String(data.slotId) && String(rr[4]) === String(data.exercise)) {
+      exHist.push(rr);
+    }
+  }
+
+  var exValues = exSheet.getDataRange().getValues();
+  for (var r = 1; r < exValues.length; r++) {
+    var row = exValues[r];
+    if (String(row[0]) === String(data.slotId) && String(row[5]) === String(data.exercise)) {
+      var goalSets = Number(row[7]) || 3;
+      var goalReps = Number(row[8]) || 12;
+      var startWeight = Number(row[9]) || 0;
+      var curSelected = row[6] === true || String(row[6]).toUpperCase() === 'TRUE';
+
+      if (exHist.length > 0) {
+        var last = exHist[exHist.length - 1];
+        var lastS = Number(last[5]) || goalSets;
+        var lastR = Number(last[6]) || goalReps;
+        var lastW = Number(last[7]) || 0;
+        var lastD = fmtDate_(last[0], tz, 'yyyy-MM-dd');
+        var lastNote = String(last[9] || '');
+        var streak = 0;
+        for (var k = exHist.length - 1; k >= 0; k--) {
+          var h = exHist[k];
+          var hW = Number(h[7]) || 0;
+          var hS = Number(h[5]) || 0;
+          var hR = Number(h[6]) || 0;
+          var hEff = String(h[8] || 'clean');
+          if (hW === lastW && hEff === 'clean' && hS >= goalSets && hR >= goalReps) {
+            streak++;
+          } else {
+            break;
+          }
+        }
+        exSheet.getRange(r + 1, 7, 1, 10).setValues([[
+          curSelected, goalSets, goalReps, startWeight, lastS, lastR, lastW, lastD, streak, lastNote
+        ]]);
+      } else {
+        exSheet.getRange(r + 1, 7, 1, 10).setValues([[
+          curSelected, goalSets, goalReps, startWeight, goalSets, goalReps, startWeight, '', 0, String(row[15] || '')
+        ]]);
+      }
+      break;
+    }
+  }
+
+  var exercises = v2ReadExercises_(ss);
+  var workoutState = v2ReadTodayAndSuggested_(ss, exercises);
+  return {
+    ok: true,
+    exercises: exercises,
+    todayWorkout: workoutState.todayWorkout
+  };
+}
+
 function v2SelectVariant_(ss, payload) {
   var slotId = String(payload.slotId || '');
   var exercise = String(payload.exercise || '');
@@ -705,6 +796,33 @@ function v2LogCardio_(ss, data) {
   }
   if (!updated) {
     sheet.appendRow(rowVals);
+  }
+
+  var cardioState = v2ReadCardioState_(ss);
+  return {
+    ok: true,
+    todayCardio: cardioState.todayCardio,
+    lastCardio: cardioState.lastCardio
+  };
+}
+
+function v2DeleteTodayCardio_(ss, data) {
+  if (!data || !data.machine) {
+    return { ok: false, code: 'BAD_REQUEST', error: 'Missing cardio machine.' };
+  }
+
+  var sheet = ss.getSheetByName('Cardio_v2');
+  if (sheet && sheet.getLastRow() > 1) {
+    var tz = Session.getScriptTimeZone();
+    var todayStr = Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd');
+    var values = sheet.getDataRange().getValues();
+    for (var i = values.length - 1; i >= 1; i--) {
+      if (String(values[i][1]) === String(data.machine)) {
+        if (fmtDate_(values[i][0], tz, 'yyyy-MM-dd') === todayStr) {
+          sheet.deleteRow(i + 1);
+        }
+      }
+    }
   }
 
   var cardioState = v2ReadCardioState_(ss);

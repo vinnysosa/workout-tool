@@ -320,34 +320,45 @@
 
     slots.forEach(function(slot) {
       var active = getActiveVariant(slot);
-      var done = isSlotDoneToday(slot.slotId);
+      var todayEntry = todayWorkout.find(function(w) { return w.slotId === slot.slotId; });
+      var done = Boolean(todayEntry);
       var isOpen = expandedSlotId === slot.slotId;
 
       var bar = document.createElement('article');
       bar.className = 'slot-bar' + (done ? ' done' : '') + (isOpen ? ' expanded' : '');
       bar.dataset.slotId = slot.slotId;
 
-      var bumpHtml = active.cleanStreak >= 2
-        ? '<span class="bump-pill" title="' + active.cleanStreak + ' clean sessions at ' + active.lastWeight + ' lb">&uarr; +5 lb</span>'
-        : '';
+      var changeHtml = '';
+      if (active.cleanStreak >= 2) {
+        changeHtml = '<span class="slot-sub-change ready-bump">&uarr; +5 lb</span>';
+      } else if (active.startWeight > 0 && active.lastWeight > active.startWeight) {
+        changeHtml = '<span class="slot-sub-change">+' + esc(active.lastWeight - active.startWeight) + ' lb</span>';
+      }
 
       var doneHtml = done ? '<span class="done-check" title="Logged today">&#10003;</span>' : '';
       var wtText = active.lastWeight > 0 ? (active.lastWeight + ' lb') : 'BW';
+      var hasNote = Boolean(active.stickyNote && active.stickyNote.trim());
 
       var variantOptsHtml = slot.variants.map(function(v) {
         var sel = v.exercise === active.exercise ? ' selected' : '';
         var wHint = v.lastWeight > 0 ? ' (' + v.lastWeight + ' lb)' : '';
         return '<option value="' + esc(v.exercise) + '"' + sel + '>' + esc(v.exercise + wHint) + '</option>';
-      }).join('');
+      }).join('') + '<option value="__add_variant__">+ Add new variant&hellip;</option>';
+
+      var undoInlineHtml = done
+        ? '<button type="button" class="undo-inline-btn">Logged today &middot; Remove</button>'
+        : '';
 
       bar.innerHTML =
         '<div class="slot-row">' +
           '<button type="button" class="drag-handle" aria-label="Reorder ' + esc(slot.muscle) + ' (' + esc(active.exercise) + ')" aria-pressed="false">&#8942;&#8942;</button>' +
           '<button type="button" class="slot-summary-btn" aria-expanded="' + (isOpen ? 'true' : 'false') + '">' +
-            '<span class="muscle-tag">' + esc(slot.muscle) + '</span>' +
-            '<span class="slot-title-group">' +
-              '<span class="slot-ex-name">' + esc(active.exercise) + '</span>' +
-              bumpHtml +
+            '<span class="slot-left-stack">' +
+              '<span class="muscle-tag">' + esc(slot.muscle) + '</span>' +
+              '<span class="slot-ex-line">' +
+                '<span class="slot-ex-name">' + esc(active.exercise) + '</span>' +
+                changeHtml +
+              '</span>' +
             '</span>' +
           '</button>' +
           '<div class="slot-right">' +
@@ -358,64 +369,72 @@
         '</div>' +
         '<div class="reorder-hint" aria-hidden="true" hidden>Arrows to move &middot; Space to drop &middot; Esc to cancel</div>' +
         '<div class="slot-drawer"' + (isOpen ? '' : ' hidden') + '>' +
-          '<div class="variant-row">' +
+          '<div class="drawer-top">' +
+            '<div class="drawer-meta-bar">' +
+              '<span>Movement</span>' +
+              '<span class="goal-hint">Target ' + esc(active.goalSets) + ' &times; ' + esc(active.goalReps) + '</span>' +
+            '</div>' +
             '<select class="variant-select" aria-label="Select movement for ' + esc(slot.muscle) + '">' + variantOptsHtml + '</select>' +
-            '<button type="button" class="mini-btn add-variant-btn">+ Variant</button>' +
-            '<span class="goal-hint">Goal ' + esc(active.goalSets) + '&times;' + esc(active.goalReps) + '</span>' +
           '</div>' +
-          '<div class="stepper-strip">' +
-            '<div class="step-cell">' +
-              '<span class="step-lbl">Sets</span>' +
-              '<div class="step-box">' +
-                '<button type="button" class="step-btn" data-field="sets" data-delta="-1">&minus;</button>' +
-                '<input type="number" inputmode="numeric" class="step-inp inp-sets" value="' + esc(active.lastSets) + '" min="1">' +
-                '<button type="button" class="step-btn" data-field="sets" data-delta="1">+</button>' +
+          '<div class="drawer-center">' +
+            '<div class="stepper-strip">' +
+              '<div class="step-cell">' +
+                '<span class="step-lbl">Sets</span>' +
+                '<div class="step-box">' +
+                  '<button type="button" class="step-btn" data-field="sets" data-delta="-1">&minus;</button>' +
+                  '<input type="number" inputmode="numeric" class="step-inp inp-sets" value="' + esc(active.lastSets) + '" min="1">' +
+                  '<button type="button" class="step-btn" data-field="sets" data-delta="1">+</button>' +
+                '</div>' +
+              '</div>' +
+              '<div class="step-cell">' +
+                '<span class="step-lbl">Reps</span>' +
+                '<div class="step-box">' +
+                  '<button type="button" class="step-btn" data-field="reps" data-delta="-1">&minus;</button>' +
+                  '<input type="number" inputmode="numeric" class="step-inp inp-reps" value="' + esc(active.lastReps) + '" min="1">' +
+                  '<button type="button" class="step-btn" data-field="reps" data-delta="1">+</button>' +
+                '</div>' +
+              '</div>' +
+              '<div class="step-cell">' +
+                '<span class="step-lbl">Lbs</span>' +
+                '<div class="step-box">' +
+                  '<button type="button" class="step-btn" data-field="weight" data-delta="-5">&minus;</button>' +
+                  '<input type="number" inputmode="decimal" class="step-inp inp-weight" value="' + esc(active.lastWeight) + '" min="0" step="2.5">' +
+                  '<button type="button" class="step-btn" data-field="weight" data-delta="5">+</button>' +
+                '</div>' +
               '</div>' +
             '</div>' +
-            '<div class="step-cell">' +
-              '<span class="step-lbl">Reps</span>' +
-              '<div class="step-box">' +
-                '<button type="button" class="step-btn" data-field="reps" data-delta="-1">&minus;</button>' +
-                '<input type="number" inputmode="numeric" class="step-inp inp-reps" value="' + esc(active.lastReps) + '" min="1">' +
-                '<button type="button" class="step-btn" data-field="reps" data-delta="1">+</button>' +
-              '</div>' +
+            '<div class="effort-strip" role="group" aria-label="Set 3 result">' +
+              '<button type="button" class="effort-pill active" data-effort="clean">Clean &#10003;</button>' +
+              '<button type="button" class="effort-pill" data-effort="fail_s3">Failed Set 3</button>' +
+              '<button type="button" class="effort-pill" data-effort="fail_early">Form Off</button>' +
             '</div>' +
-            '<div class="step-cell">' +
-              '<span class="step-lbl">Lbs</span>' +
-              '<div class="step-box">' +
-                '<button type="button" class="step-btn" data-field="weight" data-delta="-5">&minus;</button>' +
-                '<input type="number" inputmode="decimal" class="step-inp inp-weight" value="' + esc(active.lastWeight) + '" min="0" step="2.5">' +
-                '<button type="button" class="step-btn" data-field="weight" data-delta="5">+</button>' +
-              '</div>' +
+            '<button type="button" class="note-trigger-btn"' + (hasNote ? ' hidden' : '') + '>+ Add sticky note</button>' +
+            '<div class="note-wrap"' + (hasNote ? '' : ' hidden') + '>' +
+              '<textarea class="note-area inp-note" rows="1" placeholder="Sticky note / setup cue...">' + esc(active.stickyNote) + '</textarea>' +
+              '<button type="button" class="note-inline-clear" aria-label="Clear note">&times;</button>' +
             '</div>' +
           '</div>' +
-          '<div class="effort-row" role="group" aria-label="Set 3 result">' +
-            '<button type="button" class="effort-pill active" data-effort="clean">Clean &#10003;</button>' +
-            '<button type="button" class="effort-pill" data-effort="fail_s3">Failed Set 3</button>' +
-            '<button type="button" class="effort-pill" data-effort="fail_early">Form / Early Fail</button>' +
-          '</div>' +
-          '<div class="note-box">' +
-            '<textarea class="note-area inp-note" rows="1" placeholder="Sticky note / setup cue...">' + esc(active.stickyNote) + '</textarea>' +
-            '<button type="button" class="clear-btn">Clear</button>' +
-          '</div>' +
-          '<div class="action-strip">' +
+          '<div class="drawer-footer">' +
             '<button type="button" class="primary-btn log-slot-btn">Log Set</button>' +
-            '<button type="button" class="rest-trigger-btn" data-rest="60">60s</button>' +
-            '<button type="button" class="rest-trigger-btn" data-rest="90">90s</button>' +
+            '<div class="rest-row">' +
+              '<button type="button" class="rest-trigger-btn" data-rest="60">Rest 60s</button>' +
+              '<button type="button" class="rest-trigger-btn" data-rest="90">Rest 90s</button>' +
+            '</div>' +
+            undoInlineHtml +
           '</div>' +
         '</div>';
 
-      wireSlotBar(bar, slot);
+      wireSlotBar(bar, slot, todayEntry);
       container.appendChild(bar);
 
-      if (isOpen) {
+      if (isOpen && hasNote) {
         var ta = bar.querySelector('.inp-note');
         if (ta) autoResize(ta);
       }
     });
   }
 
-  function wireSlotBar(bar, slot) {
+  function wireSlotBar(bar, slot, todayEntry) {
     var summaryBtn = bar.querySelector('.slot-summary-btn');
     var rightSide = bar.querySelector('.slot-right');
     var drawer = bar.querySelector('.slot-drawer');
@@ -436,8 +455,10 @@
         drawer.hidden = false;
         summaryBtn.setAttribute('aria-expanded', 'true');
         var ta = bar.querySelector('.inp-note');
-        if (ta) autoResize(ta);
-        bar.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        if (ta && !ta.parentElement.hidden) autoResize(ta);
+        setTimeout(function() {
+          bar.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 40);
       } else {
         expandedSlotId = '';
       }
@@ -446,20 +467,20 @@
     summaryBtn.addEventListener('click', toggleExpand);
     rightSide.addEventListener('click', toggleExpand);
 
-    // Variant switcher
+    // Variant switcher (+ built-in Add new variant option)
     var varSelect = bar.querySelector('.variant-select');
     varSelect.addEventListener('change', function() {
       var chosenName = varSelect.value;
+      if (chosenName === '__add_variant__') {
+        varSelect.value = getActiveVariant(slot).exercise;
+        openAddExerciseDialog('variant', slot);
+        return;
+      }
       slot.variants.forEach(function(v) {
         v.isSelected = (v.exercise === chosenName);
       });
       renderSlotList();
       apiCall('v2_selectVariant', { slotId: slot.slotId, exercise: chosenName }).catch(function() {});
-    });
-
-    // + Variant trigger
-    bar.querySelector('.add-variant-btn').addEventListener('click', function() {
-      openAddExerciseDialog('variant', slot);
     });
 
     // Steppers
@@ -481,12 +502,26 @@
       });
     });
 
-    // Sticky note
+    // Progressive sticky note
+    var noteTrigger = bar.querySelector('.note-trigger-btn');
+    var noteWrap = bar.querySelector('.note-wrap');
     var noteInp = bar.querySelector('.inp-note');
+    var noteClear = bar.querySelector('.note-inline-clear');
+
+    noteTrigger.addEventListener('click', function() {
+      noteTrigger.hidden = true;
+      noteWrap.hidden = false;
+      autoResize(noteInp);
+      noteInp.focus();
+    });
+
     noteInp.addEventListener('input', function() { autoResize(noteInp); });
-    bar.querySelector('.clear-btn').addEventListener('click', function() {
+
+    noteClear.addEventListener('click', function() {
       noteInp.value = '';
       autoResize(noteInp);
+      noteWrap.hidden = true;
+      noteTrigger.hidden = false;
     });
 
     // Log Set
@@ -494,6 +529,25 @@
     logBtn.addEventListener('click', function() {
       submitSlotWorkout(bar, slot, logBtn);
     });
+
+    // Inline undo if already logged today
+    var undoBtn = bar.querySelector('.undo-inline-btn');
+    if (undoBtn && todayEntry) {
+      undoBtn.addEventListener('click', function() {
+        if (undoBtn.dataset.confirm === 'true') {
+          deleteTodayWorkoutEntry(todayEntry.slotId, todayEntry.exercise, undoBtn);
+        } else {
+          undoBtn.dataset.confirm = 'true';
+          undoBtn.textContent = 'Tap again to remove today\'s log';
+          setTimeout(function() {
+            if (undoBtn.isConnected) {
+              undoBtn.dataset.confirm = '';
+              undoBtn.textContent = 'Logged today · Remove';
+            }
+          }, 3500);
+        }
+      });
+    }
 
     // 10-foot circular timer triggers
     bar.querySelectorAll('.rest-trigger-btn').forEach(function(rBtn) {
@@ -550,16 +604,64 @@
       }
 
       renderTodaySummary();
-
       setTimeout(function() {
-        btn.classList.remove('saved');
-        btn.textContent = 'Log Set';
-      }, 1600);
+        renderSlotList();
+      }, 1300);
     } catch (err) {
       btn.disabled = false;
       btn.textContent = 'Log Set';
       if (err.code !== 'UNAUTHORIZED') {
         alert('Could not save set: ' + (err.message || err));
+      }
+    }
+  }
+
+  async function deleteTodayWorkoutEntry(slotId, exerciseName, triggerBtn) {
+    if (triggerBtn) {
+      triggerBtn.disabled = true;
+      triggerBtn.textContent = 'Removing...';
+    }
+    try {
+      var res = await apiCall('v2_deleteTodayWorkout', {
+        data: { slotId: slotId, exercise: exerciseName }
+      });
+      if (res.exercises) exercises = res.exercises;
+      if (res.todayWorkout) todayWorkout = res.todayWorkout;
+      historyLoaded = false;
+      renderSlotList();
+      renderTodaySummary();
+    } catch (err) {
+      if (triggerBtn) {
+        triggerBtn.disabled = false;
+        triggerBtn.textContent = '×';
+      }
+      if (err.code !== 'UNAUTHORIZED') {
+        alert('Could not remove entry: ' + (err.message || err));
+      }
+    }
+  }
+
+  async function deleteTodayCardioEntry(machine, triggerBtn) {
+    if (triggerBtn) {
+      triggerBtn.disabled = true;
+      triggerBtn.textContent = 'Removing...';
+    }
+    try {
+      var res = await apiCall('v2_deleteTodayCardio', {
+        data: { machine: machine }
+      });
+      if (res.todayCardio) todayCardio = res.todayCardio;
+      if (res.lastCardio) lastCardio = res.lastCardio;
+      historyLoaded = false;
+      renderCardioHeaderStatus();
+      renderTodaySummary();
+    } catch (err) {
+      if (triggerBtn) {
+        triggerBtn.disabled = false;
+        triggerBtn.textContent = '×';
+      }
+      if (err.code !== 'UNAUTHORIZED') {
+        alert('Could not remove cardio: ' + (err.message || err));
       }
     }
   }
@@ -1061,7 +1163,7 @@
     }
   }
 
-  /* ===== Today's Session Summary ===== */
+  /* ===== Today's Session Summary (with 2-tap Remove / Undo) ===== */
   function renderTodaySummary() {
     var container = document.getElementById('todaySummary');
     if (!todayWorkout.length && !todayCardio.length) {
@@ -1070,12 +1172,32 @@
     }
 
     var totalLbs = 0;
-    var lines = '';
     todayWorkout.forEach(function(w) {
       totalLbs += Number(w.sets) * Number(w.reps) * Number(w.weight);
-      lines += '<div class="today-line"><strong>' + esc(w.exercise) + '</strong> &mdash; <span>' +
-        esc(w.sets) + '&times;' + esc(w.reps) +
-        (w.weight > 0 ? ' @ ' + esc(w.weight) + ' lb' : ' (BW)') + '</span></div>';
+    });
+
+    var banner = document.createElement('div');
+    banner.className = 'today-banner';
+    banner.innerHTML =
+      '<div class="today-head">' +
+        '<span class="today-lbl">Today\'s Session</span>' +
+        (totalLbs > 0 ? '<span class="today-vol">' + totalLbs.toLocaleString() + ' lbs moved</span>' : '') +
+      '</div>';
+
+    todayWorkout.forEach(function(w) {
+      var row = document.createElement('div');
+      row.className = 'today-item-row';
+      row.innerHTML =
+        '<div class="today-line"><strong>' + esc(w.exercise) + '</strong> &mdash; <span>' +
+          esc(w.sets) + '&times;' + esc(w.reps) +
+          (w.weight > 0 ? ' @ ' + esc(w.weight) + ' lb' : ' (BW)') + '</span></div>' +
+        '<button type="button" class="today-del-btn" aria-label="Remove ' + esc(w.exercise) + '">&times;</button>';
+
+      var delBtn = row.querySelector('.today-del-btn');
+      wireConfirmDeleteBtn(delBtn, function() {
+        deleteTodayWorkoutEntry(w.slotId, w.exercise, delBtn);
+      });
+      banner.appendChild(row);
     });
 
     todayCardio.forEach(function(c) {
@@ -1084,18 +1206,42 @@
       if (c.minutes) details.push(c.minutes + ' min');
       if (c.avgWatts) details.push(c.avgWatts + (c.peakWatts ? '/' + c.peakWatts : '') + ' W');
       if (c.miles) details.push(c.miles + ' mi');
-      lines += '<div class="today-line"><strong>' + esc(c.machine) + '</strong> &mdash; <span>' +
-        esc(details.join(' · ')) + '</span></div>';
+
+      var row = document.createElement('div');
+      row.className = 'today-item-row';
+      row.innerHTML =
+        '<div class="today-line"><strong>' + esc(c.machine) + '</strong> &mdash; <span>' +
+          esc(details.join(' · ')) + '</span></div>' +
+        '<button type="button" class="today-del-btn" aria-label="Remove ' + esc(c.machine) + '">&times;</button>';
+
+      var delBtn = row.querySelector('.today-del-btn');
+      wireConfirmDeleteBtn(delBtn, function() {
+        deleteTodayCardioEntry(c.machine, delBtn);
+      });
+      banner.appendChild(row);
     });
 
-    container.innerHTML =
-      '<div class="today-banner">' +
-        '<div class="today-head">' +
-          '<span class="today-lbl">Today\'s Session</span>' +
-          (totalLbs > 0 ? '<span class="today-vol">' + totalLbs.toLocaleString() + ' lbs moved</span>' : '') +
-        '</div>' +
-        lines +
-      '</div>';
+    container.innerHTML = '';
+    container.appendChild(banner);
+  }
+
+  function wireConfirmDeleteBtn(btn, onConfirm) {
+    var timer = null;
+    btn.addEventListener('click', function() {
+      if (btn.classList.contains('confirming')) {
+        clearTimeout(timer);
+        onConfirm();
+        return;
+      }
+      btn.classList.add('confirming');
+      btn.textContent = 'Remove?';
+      timer = setTimeout(function() {
+        if (btn.isConnected) {
+          btn.classList.remove('confirming');
+          btn.textContent = '×';
+        }
+      }, 3200);
+    });
   }
 
   /* ===== In-App + Add Exercise / Variant Modal ===== */

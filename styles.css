@@ -1,5 +1,5 @@
 /* ==========================================================================
- * Workout Buddy v2.0 — Blue Light & Dark Design System (Edge-to-Edge)
+ * Workout Buddy v2.1 — Aligned Gutter + Spacious 60% Active Stage
  * ========================================================================== */
 
 :root {
@@ -7,10 +7,10 @@
   --bg-light: #f2f6fc;
   --surface-light: #ffffff;
   --surface-alt-light: #e8f0fe;
-  --surface-sunken-light: #edf2fa;
-  --border-light: #d6e2f5;
+  --surface-sunken-light: #f5f8fd;
+  --border-light: #dce6f5;
   --text-light: #0f172a;
-  --muted-light: #5b6b86;
+  --muted-light: #64748b;
   --brand-light: #0b57d0;
   --brand-strong-light: #0842a0;
   --brand-soft-light: #dbeafe;
@@ -41,7 +41,6 @@
   --danger-dark: #f87171;
   --danger-bg-dark: #3b181c;
 
-  /* Default (fallback before light-dark) */
   --bg: var(--bg-light);
   --surface: var(--surface-light);
   --surface-alt: var(--surface-alt-light);
@@ -87,7 +86,6 @@
   }
 }
 
-/* Map explicit <meta name="color-scheme"> override back to CSS color-scheme */
 :root:has(> head > meta[name="color-scheme"][content="dark"]) {
   color-scheme: dark;
   --bg: var(--bg-dark);
@@ -160,6 +158,12 @@
   display: none !important;
 }
 
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
 html.is-dragging,
 html.is-dragging * {
   cursor: grabbing !important;
@@ -167,7 +171,7 @@ html.is-dragging * {
 
 body {
   margin: 0;
-  padding: 0 0 calc(env(safe-area-inset-bottom) + 24px);
+  padding: 0 0 calc(env(safe-area-inset-bottom) + 28px);
   background: var(--bg);
   color: var(--text);
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
@@ -176,7 +180,9 @@ body {
 }
 
 .app-frame {
+  width: 100%;
   max-width: 680px;
+  min-width: 0;
   margin: 0 auto;
 }
 
@@ -193,7 +199,7 @@ body {
 }
 
 /* ==========================================================================
- * Top Chrome Bar & Theme Icon Visibility
+ * Top Chrome Bar
  * ========================================================================== */
 
 .top-bar {
@@ -204,7 +210,7 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: calc(env(safe-area-inset-top) + 8px) 12px 8px;
+  padding: calc(env(safe-area-inset-top) + 8px) 14px 8px;
   background: var(--surface);
   border-bottom: 1px solid var(--border);
 }
@@ -268,7 +274,6 @@ body {
   background: var(--brand-soft);
 }
 
-/* Show moon when light, sun when dark */
 .icon-sun { display: none; }
 .icon-moon { display: inline; }
 @media (prefers-color-scheme: dark) {
@@ -327,7 +332,7 @@ body {
 }
 
 /* ==========================================================================
- * Sign-In Gate (Top-aligned for mobile keyboards)
+ * Sign-In Gate
  * ========================================================================== */
 
 .auth-gate {
@@ -364,6 +369,7 @@ body {
 .field-group {
   display: grid;
   gap: 5px;
+  min-width: 0;
 }
 
 .field-label {
@@ -376,6 +382,8 @@ body {
 
 .text-input {
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   padding: 11px 12px;
   border-radius: 9px;
   border: 1.5px solid var(--border);
@@ -424,7 +432,7 @@ body {
 }
 
 /* ==========================================================================
- * Split Strip & Edge-to-Edge Full-Width Exercise Bars
+ * Split Strip & Strictly Aligned Full-Width Exercise Bars
  * ========================================================================== */
 
 .split-strip {
@@ -454,9 +462,10 @@ body {
   background: var(--surface-alt);
 }
 
-/* Reorderable Slot List + Fixed Drop Marker */
 .slot-list {
   position: relative;
+  width: 100%;
+  max-width: 100%;
   border-bottom: 1px solid var(--border);
 }
 
@@ -472,19 +481,23 @@ body {
   z-index: 80;
 }
 
-.slot-bar {
+.slot-bar,
+.finisher-bar {
   position: relative;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   background: var(--surface);
   border-bottom: 1px solid var(--border);
-  scroll-margin: 56px;
+  scroll-margin-top: 54px;
 }
 
 .slot-bar:last-child {
   border-bottom: none;
 }
 
-.slot-bar.done {
-  background: var(--surface);
+.slot-bar.expanded {
+  border-bottom: 2px solid var(--brand);
 }
 
 .slot-bar:has(.drag-handle:focus-visible) {
@@ -498,21 +511,41 @@ body {
   scale: 1.01;
 }
 
-.slot-row {
+/* Identical 38px left gutter across EVERY exercise row AND Cardio */
+.slot-row,
+.finisher-header {
   display: grid;
   grid-template-columns: 38px minmax(0, 1fr) auto;
   align-items: center;
-  min-height: 54px;
+  width: 100%;
+  min-height: 68px;
+}
+
+.finisher-header {
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.gutter-spacer {
+  display: block;
+  width: 38px;
+  height: 100%;
 }
 
 .drag-handle {
   width: 38px;
   height: 100%;
-  min-height: 54px;
+  min-height: 68px;
   border: none;
   background: transparent;
   color: var(--muted);
-  opacity: 0.65;
+  opacity: 0.55;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -546,24 +579,37 @@ body {
   color: inherit;
   font-family: inherit;
   text-align: left;
-  padding: 10px 8px 10px 2px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  padding: 0;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Stacked Left Column: Line 1 = Fixed-width Muscle Pill, Line 2 = Exercise + Delta */
+.slot-left-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  min-width: 0;
+  padding: 11px 10px 11px 2px;
+}
+
+/* Uniform width across ALL pills so every row forms a clean vertical column */
 .muscle-tag {
-  flex-shrink: 0;
-  font-size: 10px;
+  display: inline-block;
+  width: 94px;
+  text-align: center;
+  font-size: 9.5px;
   font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.6px;
-  padding: 3px 7px;
+  letter-spacing: 0.55px;
+  padding: 3px 4px;
   border-radius: 5px;
   background: var(--brand-soft);
   color: var(--brand);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .muscle-tag.cardio-tag {
@@ -571,44 +617,46 @@ body {
   color: var(--accent);
 }
 
-.slot-title-group {
-  min-width: 0;
-  flex: 1;
+.slot-ex-line {
   display: flex;
   align-items: baseline;
-  gap: 6px;
   flex-wrap: wrap;
+  gap: 7px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .slot-ex-name {
   font-size: 16px;
   font-weight: 700;
   color: var(--text);
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1.25;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.slot-sub-change {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted);
   white-space: nowrap;
 }
 
-.bump-pill {
-  font-size: 10px;
-  font-weight: 800;
-  padding: 2px 6px;
-  border-radius: 999px;
-  background: var(--brand-soft);
+.slot-sub-change.ready-bump {
   color: var(--brand);
-  white-space: nowrap;
 }
 
+/* Vertically centered Right Column */
 .slot-right {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding-right: 12px;
+  padding: 0 14px 0 6px;
   cursor: pointer;
 }
 
 .slot-weight {
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: var(--muted);
@@ -640,92 +688,116 @@ body {
   transform: rotate(90deg);
 }
 
-/* Expanded Full-Width Drawer */
+/* ==========================================================================
+ * Spacious ~60%-Height Active Exercise Stage (Zero Overflow, Zero Box Clutter)
+ * ========================================================================== */
+
 .slot-drawer {
-  padding: 10px 12px 14px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 58dvh;
+  padding: 20px 16px 26px;
   background: var(--surface-sunken);
   border-top: 1px solid var(--border);
-  display: grid;
-  gap: 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 22px;
+  overflow-x: clip;
 }
 
-.variant-row {
+/* Top Zone: Clean Variant Selector + Goal */
+.drawer-top {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.drawer-meta-bar {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.goal-hint {
+  color: var(--brand);
+  font-weight: 800;
 }
 
 .variant-select {
-  flex: 1;
+  width: 100%;
+  max-width: 100%;
   min-width: 0;
-  padding: 8px 10px;
-  border-radius: 8px;
+  padding: 11px 12px;
+  border-radius: 10px;
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text);
   font-family: inherit;
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.mini-btn {
-  flex-shrink: 0;
-  padding: 8px 10px;
-  border-radius: 8px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--brand);
-  font-family: inherit;
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 700;
-  cursor: pointer;
+  text-overflow: ellipsis;
 }
 
-.goal-hint {
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--muted);
-  white-space: nowrap;
+/* Middle Zone: Generous Hero Steppers + Subtle Effort & Note */
+.drawer-center {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
 }
 
-/* Full-width 3-column Steppers */
 .stepper-strip {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
 }
 
 .step-cell {
-  display: grid;
-  gap: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
 }
 
 .step-lbl {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.6px;
+  letter-spacing: 0.7px;
   color: var(--muted);
   text-align: center;
 }
 
 .step-box {
   display: grid;
-  grid-template-columns: 38px minmax(0, 1fr) 38px;
+  grid-template-columns: 36px minmax(0, 1fr) 36px;
   align-items: center;
-  height: 46px;
+  height: 60px;
+  min-width: 0;
   background: var(--surface);
   border: 1.5px solid var(--border);
-  border-radius: 10px;
+  border-radius: 14px;
   overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
 }
 
 .step-btn {
   height: 100%;
+  width: 100%;
+  padding: 0;
   border: none;
   background: transparent;
   color: var(--brand);
-  font-size: 21px;
+  font-size: 22px;
   font-weight: 600;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -742,7 +814,7 @@ body {
   background: transparent;
   color: var(--text);
   font-family: inherit;
-  font-size: 19px;
+  font-size: 24px;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   text-align: center;
@@ -756,21 +828,27 @@ body {
   -webkit-appearance: none;
 }
 
-/* Set-3 Effort Pills */
-.effort-row {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
+/* Quiet Borderless Set-3 Status Strip (No heavy nested boxes) */
+.effort-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--surface);
 }
 
 .effort-pill {
-  padding: 7px 6px;
+  flex: 1;
+  min-width: 0;
+  padding: 8px 4px;
   border-radius: 8px;
-  border: 1px solid var(--border);
-  background: var(--surface);
+  border: none;
+  background: transparent;
   color: var(--muted);
   font-family: inherit;
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 700;
   text-align: center;
   cursor: pointer;
@@ -779,75 +857,89 @@ body {
 
 .effort-pill.active[data-effort="clean"] {
   background: var(--ok-bg);
-  border-color: var(--ok);
   color: var(--ok);
 }
 
 .effort-pill.active[data-effort="fail_s3"] {
   background: var(--warn-bg);
-  border-color: var(--warn);
   color: var(--warn);
 }
 
 .effort-pill.active[data-effort="fail_early"] {
   background: var(--danger-bg);
-  border-color: var(--danger);
   color: var(--danger);
 }
 
-/* Sticky Note Row */
-.note-box {
-  display: flex;
-  gap: 6px;
-  align-items: flex-start;
+/* Progressive Sticky Note (Quiet link when empty, inline x when open) */
+.note-trigger-btn {
+  align-self: flex-start;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 4px 2px;
+  cursor: pointer;
+}
+
+.note-wrap {
+  position: relative;
+  width: 100%;
+  min-width: 0;
 }
 
 .note-area {
-  flex: 1;
+  width: 100%;
+  max-width: 100%;
   min-width: 0;
-  padding: 8px 10px;
-  border-radius: 8px;
+  padding: 11px 34px 11px 12px;
+  border-radius: 10px;
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text);
   font-family: inherit;
   font-size: 15px;
-  line-height: 1.35;
+  line-height: 1.4;
   resize: none;
   overflow: hidden;
-  min-height: 36px;
+  min-height: 42px;
 }
 
-.clear-btn {
-  flex-shrink: 0;
-  padding: 8px 10px;
-  border-radius: 8px;
-  border: 1px solid var(--border);
-  background: var(--surface);
+.note-inline-clear {
+  position: absolute;
+  right: 6px;
+  top: 7px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
   color: var(--muted);
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: 17px;
+  line-height: 1;
   cursor: pointer;
 }
 
-/* Log + Rest Timer Trigger Strip */
-.action-strip {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 64px 64px;
-  gap: 8px;
+/* Bottom Zone: Calm Spacious Action Footer */
+.drawer-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
 }
 
 .primary-btn {
   width: 100%;
-  padding: 13px 14px;
+  padding: 15px 16px;
   border: none;
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--brand);
   color: #fff;
   font-family: inherit;
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 800;
+  letter-spacing: 0.2px;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
@@ -866,13 +958,20 @@ body {
   color: #062814;
 }
 
+.rest-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
 .rest-trigger-btn {
-  border-radius: 10px;
-  border: 1.5px solid var(--brand);
+  padding: 12px;
+  border-radius: 11px;
+  border: 1.5px solid var(--border);
   background: var(--surface);
   color: var(--brand);
   font-family: inherit;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 800;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -882,55 +981,47 @@ body {
   background: var(--brand-soft);
 }
 
+.undo-inline-btn {
+  align-self: center;
+  border: none;
+  background: transparent;
+  color: var(--danger);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+
 .reorder-hint {
   font-size: 11px;
   color: var(--brand);
   font-weight: 700;
-  padding: 0 12px 8px;
+  padding: 0 12px 8px 38px;
 }
 
 /* ==========================================================================
- * Cardio Finisher Bar & Bottom Summary
+ * Cardio Finisher Drawer & Today's Session (with Undo / Remove)
  * ========================================================================== */
-
-.finisher-bar {
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
-}
-
-.finisher-header {
-  width: 100%;
-  min-height: 52px;
-  padding: 10px 12px;
-  border: none;
-  background: transparent;
-  color: inherit;
-  font-family: inherit;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  cursor: pointer;
-  text-align: left;
-}
-
-.finisher-title {
-  flex: 1;
-  font-size: 15px;
-  font-weight: 700;
-}
 
 .finisher-status {
   font-size: 13px;
   font-weight: 700;
   color: var(--ok);
+  white-space: nowrap;
 }
 
 .finisher-body {
-  padding: 12px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding: 18px 16px 24px;
   background: var(--surface-sunken);
   border-top: 1px solid var(--border);
-  display: grid;
-  gap: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow-x: clip;
 }
 
 .seg-pills {
@@ -966,7 +1057,9 @@ body {
 
 .metric-grid {
   display: grid;
-  gap: 8px;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
 }
 
 .metric-grid.cols-3 {
@@ -975,7 +1068,8 @@ body {
 
 .metric-box {
   display: grid;
-  gap: 4px;
+  gap: 5px;
+  min-width: 0;
 }
 
 .metric-lbl {
@@ -988,25 +1082,46 @@ body {
 
 .metric-inp {
   width: 100%;
-  padding: 10px 8px;
-  border-radius: 8px;
+  min-width: 0;
+  padding: 11px 6px;
+  border-radius: 10px;
   border: 1.5px solid var(--border);
   background: var(--surface);
   color: var(--text);
   font-family: inherit;
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   text-align: center;
 }
 
+.note-box {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.clear-btn {
+  flex-shrink: 0;
+  padding: 9px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
 .bottom-strip {
-  padding: 12px;
+  padding: 14px 16px;
 }
 
 .outline-btn {
   width: 100%;
-  padding: 11px 14px;
+  padding: 12px 14px;
   border-radius: 10px;
   border: 1.5px dashed var(--border);
   background: var(--surface);
@@ -1021,9 +1136,10 @@ body {
   background: var(--surface-alt);
 }
 
+/* Today's Session Banner + Inline Remove Controls */
 .today-banner {
   margin: 0 0 16px;
-  padding: 14px 12px;
+  padding: 14px 16px;
   background: var(--surface);
   border-top: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
@@ -1045,21 +1161,51 @@ body {
 }
 
 .today-vol {
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 900;
   font-variant-numeric: tabular-nums;
   color: var(--brand);
 }
 
+.today-item-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 0;
+  border-top: 1px solid var(--border);
+}
+
 .today-line {
-  font-size: 13px;
-  padding: 3px 0;
+  min-width: 0;
+  font-size: 13.5px;
   color: var(--text);
 }
 
 .today-line span {
   color: var(--muted);
   font-weight: 600;
+}
+
+.today-del-btn {
+  flex-shrink: 0;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  padding: 4px 8px;
+  cursor: pointer;
+  line-height: 1.2;
+}
+
+.today-del-btn.confirming {
+  background: var(--danger-bg);
+  color: var(--danger);
+  font-size: 12px;
+  padding: 5px 10px;
 }
 
 .state-msg {
@@ -1083,7 +1229,6 @@ dialog::backdrop {
   background: rgba(5, 10, 20, 0.72);
 }
 
-/* 10-Foot Circular Rest Timer — Forced high-contrast dark surface for 10ft legibility */
 .timer-dialog {
   border: none;
   padding: 0;
@@ -1233,7 +1378,6 @@ dialog::backdrop {
   cursor: pointer;
 }
 
-/* + Add Exercise Sheet Dialog */
 .sheet-dialog {
   width: min(94vw, 460px);
   border: 1px solid var(--border);
@@ -1269,7 +1413,7 @@ dialog::backdrop {
 }
 
 /* ==========================================================================
- * Progress Dashboard (Both Literal Movement Chips + Total Pounds % Work)
+ * Progress Dashboard
  * ========================================================================== */
 
 .progress-toolbar {
@@ -1277,7 +1421,7 @@ dialog::backdrop {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 10px 12px;
+  padding: 10px 14px;
   background: var(--surface);
   border-bottom: 1px solid var(--border);
 }
@@ -1297,7 +1441,7 @@ dialog::backdrop {
   display: flex;
   gap: 6px;
   overflow-x: auto;
-  padding: 8px 12px;
+  padding: 8px 14px;
   background: var(--surface);
   border-bottom: 1px solid var(--border);
 }
@@ -1324,7 +1468,7 @@ dialog::backdrop {
 .muscle-prog-bar {
   background: var(--surface);
   border-bottom: 1px solid var(--border);
-  padding: 12px;
+  padding: 12px 14px;
 }
 
 .mp-head {
@@ -1469,7 +1613,7 @@ dialog::backdrop {
 .session-block {
   background: var(--surface);
   border-bottom: 1px solid var(--border);
-  padding: 12px;
+  padding: 12px 14px;
 }
 
 .session-block-head {

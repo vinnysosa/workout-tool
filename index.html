@@ -104,13 +104,18 @@
           <div class="state-msg">Loading workout&hellip;</div>
         </div>
 
-        <!-- Collapsible Cardio Finisher Bar -->
+        <!-- Collapsible Cardio Finisher Bar (Aligned to exact 38px left gutter) -->
         <div class="finisher-bar" id="cardioBar">
           <button type="button" class="finisher-header" id="cardioHeaderBtn" aria-expanded="false">
-            <span class="muscle-tag cardio-tag">Cardio</span>
-            <span class="finisher-title">Arm Crank / StairMaster</span>
-            <span class="finisher-status" id="cardioHeaderStatus"></span>
-            <span class="bar-chevron" aria-hidden="true">&#x203A;</span>
+            <span class="gutter-spacer" aria-hidden="true"></span>
+            <span class="slot-left-stack">
+              <span class="muscle-tag cardio-tag">Cardio</span>
+              <span class="slot-ex-name">Arm Crank / StairMaster</span>
+            </span>
+            <span class="slot-right">
+              <span class="finisher-status" id="cardioHeaderStatus"></span>
+              <span class="bar-chevron" aria-hidden="true">&#x203A;</span>
+            </span>
           </button>
           <div class="finisher-body" id="cardioBody" hidden>
             <div class="seg-pills" id="cardioMachineTabs">
