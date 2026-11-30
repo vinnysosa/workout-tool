@@ -1,4 +1,4 @@
-var CACHE_NAME = 'workout-buddy-shell-v7';
+var CACHE_NAME = 'workout-buddy-shell-v8';
 var SHELL_ASSETS = [
   '/',
   '/index.html',

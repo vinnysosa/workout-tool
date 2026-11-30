@@ -399,25 +399,25 @@
               '<div class="step-cell">' +
                 '<span class="step-lbl">Sets</span>' +
                 '<div class="step-box">' +
-                  '<button type="button" class="step-btn" data-field="sets" data-delta="-1">&minus;</button>' +
-                  '<input type="number" inputmode="numeric" class="step-inp inp-sets" value="' + esc(active.lastSets) + '" min="1">' +
-                  '<button type="button" class="step-btn" data-field="sets" data-delta="1">+</button>' +
+                  '<button type="button" class="step-btn step-up" data-field="sets" data-delta="1" aria-label="Increase sets">+</button>' +
+                  '<input type="number" inputmode="numeric" class="step-inp inp-sets" value="' + esc(active.lastSets) + '" min="1" aria-label="Sets">' +
+                  '<button type="button" class="step-btn step-down" data-field="sets" data-delta="-1" aria-label="Decrease sets">&minus;</button>' +
                 '</div>' +
               '</div>' +
               '<div class="step-cell">' +
                 '<span class="step-lbl">Reps</span>' +
                 '<div class="step-box">' +
-                  '<button type="button" class="step-btn" data-field="reps" data-delta="-1">&minus;</button>' +
-                  '<input type="number" inputmode="numeric" class="step-inp inp-reps" value="' + esc(active.lastReps) + '" min="1">' +
-                  '<button type="button" class="step-btn" data-field="reps" data-delta="1">+</button>' +
+                  '<button type="button" class="step-btn step-up" data-field="reps" data-delta="1" aria-label="Increase reps">+</button>' +
+                  '<input type="number" inputmode="numeric" class="step-inp inp-reps" value="' + esc(active.lastReps) + '" min="1" aria-label="Reps">' +
+                  '<button type="button" class="step-btn step-down" data-field="reps" data-delta="-1" aria-label="Decrease reps">&minus;</button>' +
                 '</div>' +
               '</div>' +
               '<div class="step-cell">' +
                 '<span class="step-lbl">Lbs</span>' +
                 '<div class="step-box">' +
-                  '<button type="button" class="step-btn" data-field="weight" data-delta="-5">&minus;</button>' +
-                  '<input type="number" inputmode="decimal" class="step-inp inp-weight" value="' + esc(active.lastWeight) + '" min="0" step="2.5">' +
-                  '<button type="button" class="step-btn" data-field="weight" data-delta="5">+</button>' +
+                  '<button type="button" class="step-btn step-up" data-field="weight" data-delta="5" aria-label="Increase weight">+</button>' +
+                  '<input type="number" inputmode="decimal" class="step-inp inp-weight" value="' + esc(active.lastWeight) + '" min="0" step="2.5" aria-label="Weight in pounds">' +
+                  '<button type="button" class="step-btn step-down" data-field="weight" data-delta="-5" aria-label="Decrease weight">&minus;</button>' +
                 '</div>' +
               '</div>' +
             '</div>' +
